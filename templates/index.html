@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub & Social Sharer</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Premium background decoration -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="glass-header">
+            <div class="header-main">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-database animate-pulse"></i>
+                    </div>
+                    <div>
+                        <h1>BigQuery Releases</h1>
+                        <p class="subtitle">Stay updated with Google Cloud BigQuery releases</p>
+                    </div>
+                </div>
+                
+                <div class="actions-area">
+                    <button id="refresh-btn" class="btn btn-primary" title="Refresh feed">
+                        <i id="refresh-icon" class="fa-solid fa-rotate-right"></i>
+                        <span>Refresh Notes</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Filter & Search Controls -->
+            <div class="header-filters">
+                <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search updates (e.g. Gemini, partition, remote)...">
+                </div>
+                
+                <div class="filter-pills" id="category-filters">
+                    <button class="pill active" data-category="all">All Updates</button>
+                    <button class="pill" data-category="feature"><span class="badge feature-dot"></span> Features</button>
+                    <button class="pill" data-category="announcement"><span class="badge announcement-dot"></span> Announcements</button>
+                    <button class="pill" data-category="deprecation"><span class="badge deprecation-dot"></span> Deprecations</button>
+                    <button class="pill" data-category="issue"><span class="badge issue-dot"></span> Issues</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="timeline-container">
+            <!-- Loading State -->
+            <div id="loading-state" class="status-view">
+                <div class="spinner-large">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                </div>
+                <p>Fetching latest release notes from Google Cloud...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="status-view hidden">
+                <div class="error-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3>Failed to load release notes</h3>
+                <p id="error-msg">Unknown error occurred.</p>
+                <button id="retry-btn" class="btn btn-secondary">Try Again</button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="status-view hidden">
+                <div class="empty-icon">
+                    <i class="fa-solid fa-magnifying-glass-minus"></i>
+                </div>
+                <h3>No matching release notes found</h3>
+                <p>Try refining your search terms or filter choices.</p>
+            </div>
+
+            <!-- Release Timeline -->
+            <div id="timeline" class="timeline hidden">
+                <!-- Timeline items injected here dynamically -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Notes &bull; Built with Python Flask &amp; Vanilla Web Technologies</p>
+        </footer>
+    </div>
+
+    <!-- Twitter Composer Modal (Glassmorphic) -->
+    <div id="tweet-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <div class="modal-title-area">
+                    <i class="fa-brands fa-x-twitter x-logo"></i>
+                    <h2>Compose Update Post</h2>
+                </div>
+                <button id="close-modal-btn" class="close-btn" title="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Live Preview of the Tweet -->
+                <div class="tweet-preview-card">
+                    <div class="tweet-author">
+                        <div class="avatar-placeholder">BQ</div>
+                        <div class="author-details">
+                            <span class="display-name">BigQuery Release Bot</span>
+                            <span class="handle">@BigQueryReleases &middot; Now</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tweet-editable-content">
+                        <textarea id="tweet-textarea" rows="5" maxlength="280" placeholder="What's happening?"></textarea>
+                    </div>
+                    
+                    <div class="tweet-card-footer">
+                        <div class="char-counter">
+                            <span id="char-count">0</span> / 280
+                        </div>
+                        <div class="progress-ring-container">
+                            <svg class="progress-ring" width="24" height="24">
+                                <circle class="progress-ring__circle" stroke="#2a2e35" stroke-width="2.5" fill="transparent" r="9" cx="12" cy="12"/>
+                                <circle id="progress-circle" class="progress-ring__circle-progress" stroke="#1d9bf0" stroke-width="2.5" fill="transparent" r="9" cx="12" cy="12"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <span class="tip-text"><i class="fa-solid fa-lightbulb"></i> You can customize the tweet before sending.</span>
+                    <button id="tweet-submit-btn" class="btn btn-twitter">
+                        <i class="fa-brands fa-x-twitter"></i>
+                        <span>Post to X</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
